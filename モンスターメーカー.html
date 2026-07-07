@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MONSTER MAKER — 冒険デモプレイ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="root"></div>
+
+<!-- React -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- ロジック -->
+<script src="js/cards.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/advisor.js"></script>
+
+<!-- UI + Game (統合 JSX) - 手動 Babel 実行 -->
+<script>
+(async () => {
+  // Babel と依存を待つ
+  function waitFor(check, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const iv = setInterval(() => {
+        if (check()) { clearInterval(iv); resolve(); }
+        else if (Date.now() - start > timeout) { clearInterval(iv); reject(new Error('timeout')); }
+      }, 30);
+    });
+  }
+  try {
+    await waitFor(() => typeof Babel !== 'undefined' && typeof React !== 'undefined' && typeof ReactDOM !== 'undefined' && window.MMCards);
+    const r = await fetch('js/app.jsx?t=' + Date.now());
+    const src = await r.text();
+    const out = Babel.transform(src, { presets: ['react'] });
+    // script tag inject: var 宣言をグローバル scope に確実に載せる
+    const s = document.createElement('script');
+    s.textContent = out.code;
+    document.body.appendChild(s);
+  } catch (e) {
+    console.error('App load failed:', e);
+    document.getElementById('root').innerHTML =
+      '<div style="padding:40px;color:#fff;background:#7a1e0a;margin:40px;border-radius:8px;font-family:sans-serif;">エラー: ' + e.message + '</div>';
+  }
+})();
+</script>
+
+</body>
+</html>
